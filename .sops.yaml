@@ -1,0 +1,21 @@
+# sops szabályok: mely age-kulcsok fejthetik vissza a titkokat.
+# Gépenkénti kulcs = ssh-to-age a host ed25519 kulcsából (bootstrap-host.sh írja ki).
+keys:
+  - &admin_zsolt age1REPLACE_ADMIN_KEY
+  - &dc_koha01 age1REPLACE_HOST_KEY
+  - &dc_vpnhub01 age1REPLACE_HOST_KEY2
+
+creation_rules:
+  - path_regex: secrets/koha\.yaml$
+    key_groups:
+      - age: [ *admin_zsolt, *dc_koha01 ]
+  - path_regex: secrets/vpn-hub\.yaml$
+    key_groups:
+      - age: [ *admin_zsolt, *dc_vpnhub01 ]
+  # Fiók titkok: az adott fiók routere + admin.
+  - path_regex: secrets/branch.*\.yaml$
+    key_groups:
+      - age: [ *admin_zsolt ]
+  - path_regex: secrets/.*\.yaml$
+    key_groups:
+      - age: [ *admin_zsolt ]
